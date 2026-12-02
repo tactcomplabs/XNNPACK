@@ -24,6 +24,17 @@
 namespace ynn {
 namespace simd {
 
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_elementwise_fma)
+#define YNN_HAS_ELEMENTWISE_FMA 1
+#endif
+#endif
+#ifdef YNN_HAS_ELEMENTWISE_FMA
+inline constexpr bool kHasElementwiseFma = true;
+#else
+inline constexpr bool kHasElementwiseFma = false;
+#endif
+
 // Trait to get GNU vector type or scalar fallback
 template <typename StorageT, size_t M>
 struct gnu_vector_type {
@@ -149,12 +160,17 @@ YNN_ALWAYS_INLINE vec<T, 1> elementwise_loop(vec<T, 1> first, Args... rest) {
   friend YNN_ALWAYS_INLINE vec<T, N_> fma(vec<T, N_> a, vec<T, N_> b,        \
                                           vec<T, N_> acc) {                  \
     vec<T, N_> r;                                                            \
-    using std::fma;                                                          \
-    for (size_t i = 0; i < N_; ++i) {                                        \
-      r.v_[i] = fma(a.v_[i], b.v_[i], acc.v_[i]);                            \
+    if constexpr (kHasElementwiseFma && (std::is_same_v<T, float> ||         \
+                                         std::is_same_v<T, double>)) {       \
+      r.v_ = __builtin_elementwise_fma(a.v_, b.v_, acc.v_);                  \
+    } else {                                                                 \
+      using std::fma;                                                        \
+      for (size_t i = 0; i < N_; ++i) {                                      \
+        r.v_[i] = fma(a.v_[i], b.v_[i], acc.v_[i]);                          \
+      }                                                                      \
     }                                                                        \
     return r;                                                                \
-  }
+  }								             									     
 
 #define DEFINE_GNU_VEC(T)                                                   \
   template <>                                                               \

@@ -70,6 +70,13 @@ selects.config_setting_group(
     ],
 )
 
+selects.config_setting_group(
+    name = "riscv64",
+    match_any = [
+	"@platforms//cpu:riscv64",
+    ],
+)
+
 # TODO(dsharlet): This doesn't actually do anything yet, it's just a placeholder for a proper
 # toolchain configuration.
 config_setting(
@@ -129,6 +136,7 @@ define_build_option(
     default_any = [
         ":x86",
         ":arm64",
+	":riscv64",
     ],
 )
 

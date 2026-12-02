@@ -381,8 +381,32 @@ YNN_ALWAYS_INLINE vec<T, N> log_taylor2(vec<T, N> x, const P& poly_p,
   if (p == 1) {
     y = x + one;
   }
+
+  // A subnormal y has a zero exponent field, so the exponent/mantissa split
+  // below would read it as 2^(min_exponent - 1) * (1 + m). Scale subnormals
+  // into the normal range first and take the scale back out of the exponent.
+  // Targets that flush denormals to zero never reach this with a subnormal.
+  // The mask is simply y < smallest normal: zero and negative inputs are
+  // scaled too, but they stay zero or negative (or -inf), so floor_log2's
+  // special-case handling of them is unchanged. A single comparison also keeps
+  // this to operations every SIMD backend supports on masks.
+  constexpr bool kNormalizeSubnormals =
+      std::is_same_v<T, float> || std::is_same_v<T, double>;
+  [[maybe_unused]] const vec<T, N> y_in = y;
+
+  if constexpr (kNormalizeSubnormals) {
+    constexpr T kScale =
+        static_cast<T>(1ull << (std::numeric_limits<T>::digits - 1));
+    y = select(y < vec<T, N>(std::numeric_limits<T>::min()),
+               y * vec<T, N>(kScale), y);
+  }
   // Decompose y into 2^exp*r. This is basically the exponent and mantissa of y.
   auto exp = floor_log2(y);
+  if constexpr (kNormalizeSubnormals) {
+    constexpr T kShift = static_cast<T>(std::numeric_limits<T>::digits - 1);
+    exp = select(y_in < vec<T, N>(std::numeric_limits<T>::min()),
+                 exp - vec<T, N>(kShift), exp);
+  }
 
   // We want the mantissa with the exponent of 1.0.
   auto y_bits = bit_cast<vec<Int, N>>(y);

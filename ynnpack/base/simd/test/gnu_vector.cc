@@ -162,6 +162,9 @@ TEST_ABS(gnu_vector, f64, 2);
 TEST_FLOOR_LOG2(gnu_vector, f32, 4);
 TEST_FLOOR_LOG2(gnu_vector, f64, 2);
 
+TEST_LOG_SUBNORMAL(gnu_vector, f32, 4);
+TEST_LOG_SUBNORMAL(gnu_vector, f64, 2);
+
 TEST_EXP2_ROUND(gnu_vector, f32, 4);
 TEST_EXP2_ROUND(gnu_vector, f64, 2);
 

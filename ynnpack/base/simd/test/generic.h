@@ -508,6 +508,37 @@ void test_floor_log2() {
 #define TEST_FLOOR_LOG2(test_class, type, N) \
   TEST_F(test_class, floor_log2_##type##x##N) { test_floor_log2<type, N>(); }
 
+// log() must handle subnormal inputs itself: targets that do not flush
+// denormals to zero (e.g. RISC-V, or x86 without FTZ/DAZ) pass them through.
+template <typename scalar, size_t N>
+void test_log_subnormal() {
+  using vector = vec<scalar, N>;
+
+  ReplicableRandomDevice rng;
+  for (auto _ : FuzzTest(std::chrono::milliseconds(100))) {
+    scalar a[vector::N];
+    fill_random(a, vector::N, rng, std::numeric_limits<scalar>::denorm_min(),
+                type_info<scalar>::smallest_normal());
+    a[0] = std::numeric_limits<scalar>::denorm_min();
+
+    scalar result[vector::N];
+    store(result, log(load(a, vector::N)));
+
+    for (size_t i = 0; i < vector::N; ++i) {
+      const double expected = std::log(static_cast<double>(a[i]));
+      ASSERT_NEAR(
+          result[i], expected,
+          std::abs(expected) * 4 * std::numeric_limits<scalar>::epsilon())
+          << "log(" << a[i] << ")";
+    }
+  }
+}
+
+#define TEST_LOG_SUBNORMAL(test_class, type, N)    \
+  TEST_F(test_class, log_subnormal_##type##x##N) { \
+    test_log_subnormal<type, N>();                 \
+  }
+
 template <typename scalar, size_t N>
 void test_exp2_round() {
   using vector = vec<scalar, N>;
