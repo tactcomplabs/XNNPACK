@@ -118,12 +118,10 @@ class ConvertOperatorTester {
         batch_size() + XNN_EXTRA_QUANTIZATION_PARAMS);
     std::uniform_real_distribution<float> range_dist(-10, 10);
     for (size_t iteration = 0; iteration < iterations(); iteration++) {
-      const float min_val = std::min(range_dist(rng), range_dist(rng));
-      const float max_val = std::uniform_real_distribution<float>(
-          min_val *
-              (1.0f + std::numeric_limits<uint8_t>::max() * 7.8125e-3f),
-          10.0f)(rng);
-      std::uniform_real_distribution<float> f32dist(min_val, max_val);
+      const float first_val = range_dist(rng);
+      const float second_val = range_dist(rng);
+      std::uniform_real_distribution<float> f32dist(
+          std::min(first_val, second_val), std::max(first_val, second_val));
       std::generate(input_float.begin(), input_float.end(),
                     [&]() { return f32dist(rng); });
       std::copy(input_float.begin(), input_float.end(), input.begin());
@@ -198,12 +196,10 @@ class ConvertOperatorTester {
         batch_size() + XNN_EXTRA_QUANTIZATION_PARAMS);
     std::uniform_real_distribution<float> range_dist(-10, 10);
     for (size_t iteration = 0; iteration < iterations(); iteration++) {
-      const float min_val = std::min(range_dist(rng), range_dist(rng));
-      const float max_val = std::uniform_real_distribution<float>(
-          min_val *
-              (1.0f + std::numeric_limits<uint8_t>::max() * 7.8125e-3f),
-          10.0f)(rng);
-      std::uniform_real_distribution<float> f32dist(min_val, max_val);
+      const float first_val = range_dist(rng);
+      const float second_val = range_dist(rng);
+      std::uniform_real_distribution<float> f32dist(
+          std::min(first_val, second_val), std::max(first_val, second_val));
       std::generate(input_float.begin(), input_float.end(),
                     [&]() { return f32dist(rng); });
       std::copy(input_float.begin(), input_float.end(), input.begin());
