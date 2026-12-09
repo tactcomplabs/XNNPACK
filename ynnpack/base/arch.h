@@ -62,6 +62,9 @@ enum {
 #ifdef YNN_ARCH_WASM
   simd128 = 1 << 0,
 #endif  // YNN_ARCH_WASM
+#ifdef YNN_ARCH_RISCV64
+  rvv = 1 << 0,
+#endif  // YNN_ARCH_RISCV64
 };
 
 }  // namespace arch_flag

@@ -71,10 +71,15 @@ selects.config_setting_group(
 )
 
 selects.config_setting_group(
-    name = "riscv64",
+    name = "riscv",
     match_any = [
-	"@platforms//cpu:riscv64",
+	":riscv64",
     ],
+)
+
+config_setting(
+    name = "riscv64",
+    constraint_values = ["@platforms//cpu:riscv64"],
 )
 
 # TODO(dsharlet): This doesn't actually do anything yet, it's just a placeholder for a proper
@@ -360,6 +365,11 @@ define_build_option(
 define_build_option(
     name = "ynn_enable_wasm_simd128",
     default_all = [":wasm"],
+)
+
+define_build_option(
+    name = "ynn_enable_riscv64_rvv",
+    default_all = [":riscv"],
 )
 
 define_build_option(

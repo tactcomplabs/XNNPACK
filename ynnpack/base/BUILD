@@ -115,6 +115,10 @@ cc_library(
         "//ynnpack:wasm": [
             "YNN_ARCH_WASM",
         ],
+	"//ynnpack:riscv64": [
+	    "YNN_ARCH_RISCV",
+	    "YNN_ARCH_RISCV64",
+	],
         "//conditions:default": [],
     }) + select({
         "//ynnpack:ynn_enable_fp64": [

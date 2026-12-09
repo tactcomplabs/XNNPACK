@@ -25,6 +25,7 @@ FUNCTION(YNN_GENERATE_DOT_KERNELS SCRIPT)
             "${CMAKE_CURRENT_SOURCE_DIR}/generator/arm.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/generator/wasm.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/generator/hexagon.py"
+	    "${CMAKE_CURRENT_SOURCE_DIR}/generator/riscv64.py"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
   )
 ENDFUNCTION()
@@ -250,6 +251,7 @@ YNN_ADD_DOT_KERNELS(hexagon_fp32
   hexagon_hvx hexagon_hvx_fp32_32x1
 )
 
+# --- RISCV64 kernels ---
 
 
 IF(YNNPACK_TARGET_PROCESSOR STREQUAL "arm64")

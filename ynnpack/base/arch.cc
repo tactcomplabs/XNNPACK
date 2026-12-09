@@ -111,6 +111,9 @@ uint64_t get_supported_arch_flags() {
 #ifdef YNN_ARCH_WASM
     result |= arch_flag::simd128;
 #endif  // YNN_ARCH_WASM
+#ifdef YNN_ARCH_RISCV
+    result |= arch_flag::rvv;
+#endif  // YNN_ARCH_RISCV
     return result;
   }();
   return flags;

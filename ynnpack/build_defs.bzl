@@ -333,6 +333,11 @@ _YNN_PARAMS_FOR_ARCH = {
         "arch_copts": ["-msimd128"],
         "arch_flag": "wasm_simd128",
     },
+    "riscv64_rvv": {
+	"cond": "//ynnpack:ynn_enable_riscv64_rvv",
+	"arch_copts": ["-march=rv64gcv"],
+	"arch_flag": "riscv64_rvv",
+    },
 }
 
 def ynn_if_arch(arch, if_true, if_false = []):
