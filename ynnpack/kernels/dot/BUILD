@@ -399,6 +399,7 @@ ynn_cc_library(
         "dot.h",
         "hexagon_hvx_fp32_32x1.inc",
         "kernels.inc",
+        "riscv64_rvv.h",
         "wasm_simd128_fp32.inc",
         "wasm_simd128_fp64.inc",
         "wasm_simd128_int8_int8_int32.inc",
@@ -480,6 +481,10 @@ ynn_cc_library(
             "arm_neondot_int8_int2_int32.cc",
             "arm_neondot_int8_int4_int32.cc",
             "arm_neondot_int8_int8_int32.cc",
+        ],
+        "riscv64_rvv": [
+            "riscv64_rvv.cc",
+            "riscv64_rvv_internal.h",
         ],
         "x86_sse2": ["x86_sse2_fp32.cc"],
         "x86_avx": [

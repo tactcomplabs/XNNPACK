@@ -252,7 +252,7 @@ YNN_ADD_DOT_KERNELS(hexagon_fp32
 )
 
 # --- RISCV64 kernels ---
-
+YNN_ADD_DOT_SRC(riscv64_rvv riscv64_rvv.cc)
 
 IF(YNNPACK_TARGET_PROCESSOR STREQUAL "arm64")
   TARGET_SOURCES(ynnpack_kernels_dot PRIVATE arm64_sme_stubs.cc)

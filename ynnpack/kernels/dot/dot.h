@@ -15,6 +15,7 @@
 #include "ynnpack/base/base.h"  // IWYU pragma: keep
 #include "ynnpack/include/ynnpack.h"
 #include "ynnpack/kernels/dot/arm64_sme.h"  // IWYU pragma: keep
+#include "ynnpack/kernels/dot/riscv64_rvv.h"  // IWYU pragma: keep
 #include "ynnpack/kernels/dot/cost_model/cost_model.h"
 
 namespace ynn {

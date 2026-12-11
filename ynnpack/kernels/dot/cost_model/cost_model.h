@@ -160,6 +160,12 @@ struct dot_cost_models {
 #ifdef YNN_ARCH_HEXAGON_HVX
   dot_cost_model hexagon_hvx_fp32_32x1;
 #endif  // YNN_ARCH_HEXAGON_HVX
+
+#ifdef YNN_ARCH_RISCV64_RVV
+  dot_cost_model riscv64_rvv_fp32;
+  dot_cost_model riscv64_rvv_fp64;
+#endif  // YNN_ARCH_RISCV64_RVV
+
 };
 
 static constexpr dot_cost_model dot_cost_avoid = {100.0f, 100.0f, 100.0f,

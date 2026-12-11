@@ -243,6 +243,47 @@ YNN_DOT_KERNEL(arch_flag::none, dot_fp64_1xNx1_1x1x1,
                double, double, double,
                dot_cost_avoid)
 #endif
+
+#ifdef YNN_ARCH_RISCV64_RVV
+
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp32_7x4vx1_1xvx1_rvv,
+               7, 4 * rvv_vl(float{}), 1, 1, rvv_vl(float{}), 1,
+               dot_flag::unaligned_b,
+               float, float, float,
+               cost_models.riscv64_rvv_fp32)
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp32_3x8vx1_1xvx1_rvv,
+               3, 8 * rvv_vl(float{}), 1, 1, rvv_vl(float{}), 1,
+               dot_flag::unaligned_b,
+               float, float, float,
+               cost_models.riscv64_rvv_fp32)
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp32_1x8vx1_1xvx1_rvv,
+               1, 8 * rvv_vl(float{}), 1, 1, rvv_vl(float{}), 1,
+               dot_flag::unaligned_b,
+               float, float, float,
+               cost_models.riscv64_rvv_fp32)
+
+#ifdef YNN_ENABLE_FP64
+
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp64_7x4vx1_1xvx1_rvv,
+               7, 4 * rvv_vl(double{}), 1, 1, rvv_vl(double{}), 1,
+               dot_flag::unaligned_b,
+               double, double, double,
+               cost_models.riscv64_rvv_fp64)
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp64_3x8vx1_1xvx1_rvv,
+               3, 8 * rvv_vl(double{}), 1, 1, rvv_vl(double{}), 1,
+               dot_flag::unaligned_b,
+               double, double, double,
+               cost_models.riscv64_rvv_fp64)
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp64_1x8vx1_1xvx1_rvv,
+               1, 8 * rvv_vl(double{}), 1, 1, rvv_vl(double{}), 1,
+               dot_flag::unaligned_b,
+               double, double, double,
+               cost_models.riscv64_rvv_fp64)
+
+#endif // YNN_ENABLE_FP64
+
+#endif // YNN_ARCH_RISCV64_RVV
+
 YNN_DOT_KERNEL(arch_flag::none, dot_fp16_fp16_fp32_1xNx1_1x1x1,
                1, 32, 1, 1, 1, 1,
                dot_flag::consistent_arithmetic, half, half, float,
