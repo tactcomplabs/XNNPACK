@@ -17,6 +17,10 @@
 #include <cpuinfo.h>
 #endif
 
+#if defined(YNN_ARCH_RISCV) && defined(__linux__) && !defined(YNN_ENABLE_CPUINFO)
+#include <sys/auxv.h>
+#endif
+
 namespace ynn {
 
 #if defined(YNN_ARCH_X86_64) && defined(__linux__) && !defined(CHROMIUM)
@@ -104,16 +108,19 @@ uint64_t get_supported_arch_flags() {
     if (cpuinfo_has_arm_sve()) result |= arch_flag::sve;
 #endif  //  YNN_COMPILER_HAS_FEATURE(memory_sanitizer)
 #endif  // YNN_ARCH_ARM
+#ifdef YNN_ARCH_RISCV
+    if (cpuinfo_has_riscv_v()) result |= arch_flag::rvv;
+#endif  // YNN_ARCH_RISCV
 #endif  // YNN_ENABLE_CPUINFO
+#if defined(YNN_ARCH_RISCV) && defined(__linux__) && !defined(YNN_ENABLE_CPUINFO)
+    if (getauxval(AT_HWCAP) & (1ul << ('V' - 'A'))) result |= arch_flag::rvv;
+#endif
 #ifdef YNN_ARCH_HEXAGON
     result |= arch_flag::hvx;
 #endif  // YNN_ARCH_HEXAGON
 #ifdef YNN_ARCH_WASM
     result |= arch_flag::simd128;
 #endif  // YNN_ARCH_WASM
-#ifdef YNN_ARCH_RISCV
-    result |= arch_flag::rvv;
-#endif  // YNN_ARCH_RISCV
     return result;
   }();
   return flags;

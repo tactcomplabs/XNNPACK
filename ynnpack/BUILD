@@ -133,6 +133,7 @@ define_build_option(
     default_any = [
         ":arm",
         ":x86",
+        ":riscv64",
     ],
 )
 
@@ -141,7 +142,7 @@ define_build_option(
     default_any = [
         ":x86",
         ":arm64",
-	":riscv64",
+	    ":riscv64",
     ],
 )
 
