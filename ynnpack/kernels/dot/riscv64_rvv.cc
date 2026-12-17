@@ -52,6 +52,7 @@ YNN_ALWAYS_INLINE void rvv_dot_columns(size_t vl, size_t M,  size_t K3, size_t K
              const void* C_in, size_t C_out_stride_m, void* C_out) {
   // Rows past M read the last row of A. They compute results that are never
   // stored, which avoids branches in the inner loop.
+  constexpr bool unroll_k1 = (block_m + 2) * rvv_lmul<V> <= 32;
   const size_t A_offset_1 = std::min<size_t>(1, M - 1) * A_stride_m;
   const size_t A_offset_2 = std::min<size_t>(2, M - 1) * A_stride_m;
   const size_t A_offset_3 = std::min<size_t>(3, M - 1) * A_stride_m;
@@ -95,40 +96,62 @@ YNN_ALWAYS_INLINE void rvv_dot_columns(size_t vl, size_t M,  size_t K3, size_t K
       const T* A_13 = offset_bytes(A_0, A_offset_13);
       const T* A_14 = offset_bytes(A_0, A_offset_14);
       const void* B_k1 = B_k2;
-      for (size_t k1 = 0; k1 + 2 < K1; k1 += 2) {
-        V b_0 = rvv_load<V>(B_k1, vl);
-        V b_1 = rvv_load<V>(offset_bytes(B_k1, B_stride_k1), vl);
-        c_0 = __riscv_vfmacc(c_0, A_0[k1], b_0, vl);
-        if constexpr (block_m > 1) c_1 = __riscv_vfmacc(c_1, A_1[k1], b_0, vl);
-        if constexpr (block_m > 2) c_2 = __riscv_vfmacc(c_2, A_2[k1], b_0, vl);
-        if constexpr (block_m > 3) c_3 = __riscv_vfmacc(c_3, A_3[k1], b_0, vl);
-        if constexpr (block_m > 4) c_4 = __riscv_vfmacc(c_4, A_4[k1], b_0, vl);
-        if constexpr (block_m > 5) c_5 = __riscv_vfmacc(c_5, A_5[k1], b_0, vl);
-        if constexpr (block_m > 6) c_6 = __riscv_vfmacc(c_6, A_6[k1], b_0, vl);
-        if constexpr (block_m > 7) c_7 = __riscv_vfmacc(c_7, A_7[k1], b_0, vl);
-        if constexpr (block_m > 8) c_8 = __riscv_vfmacc(c_8, A_8[k1], b_0, vl);
-        if constexpr (block_m > 9) c_9 = __riscv_vfmacc(c_9, A_9[k1], b_0, vl);
-        if constexpr (block_m > 10) c_10 = __riscv_vfmacc(c_10, A_10[k1], b_0, vl);
-        if constexpr (block_m > 11) c_11 = __riscv_vfmacc(c_11, A_11[k1], b_0, vl);
-        if constexpr (block_m > 12) c_12 = __riscv_vfmacc(c_12, A_12[k1], b_0, vl);
-        if constexpr (block_m > 13) c_13 = __riscv_vfmacc(c_13, A_13[k1], b_0, vl);
-        if constexpr (block_m > 14) c_14 = __riscv_vfmacc(c_14, A_14[k1], b_0, vl);
-        c_0 = __riscv_vfmacc(c_0, A_0[k1+1], b_1, vl);
-        if constexpr (block_m > 1) c_1 = __riscv_vfmacc(c_1, A_1[k1 + 1], b_1, vl);
-        if constexpr (block_m > 2) c_2 = __riscv_vfmacc(c_2, A_2[k1 + 1], b_1, vl);
-        if constexpr (block_m > 3) c_3 = __riscv_vfmacc(c_3, A_3[k1 + 1], b_1, vl);
-        if constexpr (block_m > 4) c_4 = __riscv_vfmacc(c_4, A_4[k1 + 1], b_1, vl);
-        if constexpr (block_m > 5) c_5 = __riscv_vfmacc(c_5, A_5[k1 + 1], b_1, vl);
-        if constexpr (block_m > 6) c_6 = __riscv_vfmacc(c_6, A_6[k1 + 1], b_1, vl);
-        if constexpr (block_m > 7) c_7 = __riscv_vfmacc(c_7, A_7[k1 + 1], b_1, vl);
-        if constexpr (block_m > 8) c_8 = __riscv_vfmacc(c_8, A_8[k1 + 1], b_1, vl);
-        if constexpr (block_m > 9) c_9 = __riscv_vfmacc(c_9, A_9[k1 + 1], b_1, vl);
-        if constexpr (block_m > 10) c_10 = __riscv_vfmacc(c_10, A_10[k1 + 1], b_1, vl);
-        if constexpr (block_m > 11) c_11 = __riscv_vfmacc(c_11, A_11[k1 + 1], b_1, vl);
-        if constexpr (block_m > 12) c_12 = __riscv_vfmacc(c_12, A_12[k1 + 1], b_1, vl);
-        if constexpr (block_m > 13) c_13 = __riscv_vfmacc(c_13, A_13[k1 + 1], b_1, vl);
-        if constexpr (block_m > 14) c_14 = __riscv_vfmacc(c_14, A_14[k1 + 1], b_1, vl);
-        B_k1 = offset_bytes(B_k1, 2 * B_stride_k1);
+      size_t k1 = 0;
+      if constexpr (unroll_k1) {
+        for (; k1 + 2 <= K1; k1 += 2) {
+          V b_0 = rvv_load<V>(B_k1, vl);
+          V b_1 = rvv_load<V>(offset_bytes(B_k1, B_stride_k1), vl);
+          c_0 = __riscv_vfmacc(c_0, A_0[k1], b_0, vl);
+          if constexpr (block_m > 1) c_1 = __riscv_vfmacc(c_1, A_1[k1], b_0, vl);
+          if constexpr (block_m > 2) c_2 = __riscv_vfmacc(c_2, A_2[k1], b_0, vl);
+          if constexpr (block_m > 3) c_3 = __riscv_vfmacc(c_3, A_3[k1], b_0, vl);
+          if constexpr (block_m > 4) c_4 = __riscv_vfmacc(c_4, A_4[k1], b_0, vl);
+          if constexpr (block_m > 5) c_5 = __riscv_vfmacc(c_5, A_5[k1], b_0, vl);
+          if constexpr (block_m > 6) c_6 = __riscv_vfmacc(c_6, A_6[k1], b_0, vl);
+          if constexpr (block_m > 7) c_7 = __riscv_vfmacc(c_7, A_7[k1], b_0, vl);
+          if constexpr (block_m > 8) c_8 = __riscv_vfmacc(c_8, A_8[k1], b_0, vl);
+          if constexpr (block_m > 9) c_9 = __riscv_vfmacc(c_9, A_9[k1], b_0, vl);
+          if constexpr (block_m > 10) c_10 = __riscv_vfmacc(c_10, A_10[k1], b_0, vl);
+          if constexpr (block_m > 11) c_11 = __riscv_vfmacc(c_11, A_11[k1], b_0, vl);
+          if constexpr (block_m > 12) c_12 = __riscv_vfmacc(c_12, A_12[k1], b_0, vl);
+          if constexpr (block_m > 13) c_13 = __riscv_vfmacc(c_13, A_13[k1], b_0, vl);
+          if constexpr (block_m > 14) c_14 = __riscv_vfmacc(c_14, A_14[k1], b_0, vl);
+          c_0 = __riscv_vfmacc(c_0, A_0[k1+1], b_1, vl);
+          if constexpr (block_m > 1) c_1 = __riscv_vfmacc(c_1, A_1[k1 + 1], b_1, vl);
+          if constexpr (block_m > 2) c_2 = __riscv_vfmacc(c_2, A_2[k1 + 1], b_1, vl);
+          if constexpr (block_m > 3) c_3 = __riscv_vfmacc(c_3, A_3[k1 + 1], b_1, vl);
+          if constexpr (block_m > 4) c_4 = __riscv_vfmacc(c_4, A_4[k1 + 1], b_1, vl);
+          if constexpr (block_m > 5) c_5 = __riscv_vfmacc(c_5, A_5[k1 + 1], b_1, vl);
+          if constexpr (block_m > 6) c_6 = __riscv_vfmacc(c_6, A_6[k1 + 1], b_1, vl);
+          if constexpr (block_m > 7) c_7 = __riscv_vfmacc(c_7, A_7[k1 + 1], b_1, vl);
+          if constexpr (block_m > 8) c_8 = __riscv_vfmacc(c_8, A_8[k1 + 1], b_1, vl);
+          if constexpr (block_m > 9) c_9 = __riscv_vfmacc(c_9, A_9[k1 + 1], b_1, vl);
+          if constexpr (block_m > 10) c_10 = __riscv_vfmacc(c_10, A_10[k1 + 1], b_1, vl);
+          if constexpr (block_m > 11) c_11 = __riscv_vfmacc(c_11, A_11[k1 + 1], b_1, vl);
+          if constexpr (block_m > 12) c_12 = __riscv_vfmacc(c_12, A_12[k1 + 1], b_1, vl);
+          if constexpr (block_m > 13) c_13 = __riscv_vfmacc(c_13, A_13[k1 + 1], b_1, vl);
+          if constexpr (block_m > 14) c_14 = __riscv_vfmacc(c_14, A_14[k1 + 1], b_1, vl);
+          B_k1 = offset_bytes(B_k1, 2 * B_stride_k1);
+        }
+      }
+      for (; k1 < K1; ++k1) {
+        V b = rvv_load<V>(B_k1, vl);
+        c_0 = __riscv_vfmacc(c_0, A_0[k1], b, vl);
+        if constexpr (block_m > 1) c_1 = __riscv_vfmacc(c_1, A_1[k1], b, vl);
+        if constexpr (block_m > 2) c_2 = __riscv_vfmacc(c_2, A_2[k1], b, vl);
+        if constexpr (block_m > 3) c_3 = __riscv_vfmacc(c_3, A_3[k1], b, vl);
+        if constexpr (block_m > 4) c_4 = __riscv_vfmacc(c_4, A_4[k1], b, vl);
+        if constexpr (block_m > 5) c_5 = __riscv_vfmacc(c_5, A_5[k1], b, vl);
+        if constexpr (block_m > 6) c_6 = __riscv_vfmacc(c_6, A_6[k1], b, vl);
+        if constexpr (block_m > 7) c_7 = __riscv_vfmacc(c_7, A_7[k1], b, vl);
+        if constexpr (block_m > 8) c_8 = __riscv_vfmacc(c_8, A_8[k1], b, vl);
+        if constexpr (block_m > 9) c_9 = __riscv_vfmacc(c_9, A_9[k1], b, vl);
+        if constexpr (block_m > 10) c_10 = __riscv_vfmacc(c_10, A_10[k1], b, vl);
+        if constexpr (block_m > 11) c_11 = __riscv_vfmacc(c_11, A_11[k1], b, vl);
+        if constexpr (block_m > 12) c_12 = __riscv_vfmacc(c_12, A_12[k1], b, vl);
+        if constexpr (block_m > 13) c_13 = __riscv_vfmacc(c_13, A_13[k1], b, vl);
+        if constexpr (block_m > 14) c_14 = __riscv_vfmacc(c_14, A_14[k1], b, vl);
+        B_k1 = offset_bytes(B_k1, B_stride_k1);
       }
       k2 -= 1;
       B_k2 = offset_bytes(B_k2, B_stride_k2);
@@ -148,6 +171,7 @@ YNN_ALWAYS_INLINE void rvv_dot_columns(size_t vl, size_t M,  size_t K3, size_t K
   }
   if (block_m > 3 && M > 3) {
     store_row(3, c_3, vl, C_in_stride_m, C_in, C_out_stride_m, C_out);
+  }
   if (block_m > 4 && M > 4) {
     store_row(4, c_4, vl, C_in_stride_m, C_in, C_out_stride_m, C_out);
   }
@@ -181,11 +205,8 @@ YNN_ALWAYS_INLINE void rvv_dot_columns(size_t vl, size_t M,  size_t K3, size_t K
   if (block_m > 14 && M > 14) {
     store_row(14, c_14, vl, C_in_stride_m, C_in, C_out_stride_m, C_out);
   }
-  C_in = C_in ? offset_bytes(C_in, vl * sizeof(T)) : nullptr;
-  C_out = offset_bytes(C_out, vl * sizeof(T));
-  B = offset_bytes(B, vl * sizeof(T));
 }
-}
+
 
 template <typename T, typename V, size_t block_m>
 void rvv_dot(size_t M, size_t N, size_t K3, size_t K2, size_t K1,
