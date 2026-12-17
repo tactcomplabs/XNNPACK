@@ -9,6 +9,19 @@
 
 namespace ynn {
 
+template <typename V>
+constexpr size_t rvv_lmul = 0;
+template <>
+constexpr size_t rvv_lmul<vfloat32m4_t> = 4;
+template <>
+constexpr size_t rvv_lmul<vfloat32m8_t> = 8;
+template <>
+constexpr size_t rvv_lmul<vfloat64m2_t> = 2;
+template <>
+constexpr size_t rvv_lmul<vfloat64m4_t> = 4;
+template <>
+constexpr size_t rvv_lmul<vfloat64m8_t> = 8;
+
 // Helpers to call the right RVV intrinsics for the vector type `V`. The
 // arithmetic and store intrinsics are overloaded already.
 template <typename V>
@@ -37,6 +50,35 @@ template <>
 YNN_ALWAYS_INLINE size_t rvv_setvl<vfloat64m8_t>(size_t n) {
   return __riscv_vsetvl_e64m8(n);
 }
+
+template <typename V>
+size_t rvv_setvlmax();
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat32m2_t>() {
+  return __riscv_vsetvlmax_e32m2();
+}
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat32m4_t>() {
+  return __riscv_vsetvlmax_e32m4();
+}
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat32m8_t>() {
+  return __riscv_vsetvlmax_e32m8();
+}
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat64m2_t>() {
+  return __riscv_vsetvlmax_e64m2();
+}
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat64m4_t>() {
+  return __riscv_vsetvlmax_e64m4();
+}
+template <>
+YNN_ALWAYS_INLINE size_t rvv_setvlmax<vfloat64m8_t>() {
+  return __riscv_vsetvlmax_e64m8();
+}
+
+
 
 template <typename V>
 V rvv_zero(size_t vl);
