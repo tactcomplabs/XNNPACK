@@ -51,7 +51,7 @@ YNN_ALWAYS_INLINE void rvv_dot_columns(size_t vl, size_t M,  size_t K3, size_t K
              size_t B_stride_k1, const void* B, size_t C_in_stride_m,
              const void* C_in, size_t C_out_stride_m, void* C_out) {
   // Rows past M read the last row of A. They compute results that are never
-  // stored, which avoids branches in the inner loop.
+  // stored, which avoids branches in the inner loop.  
   constexpr bool unroll_k1 = (block_m + 2) * rvv_lmul<V> <= 32;
   const size_t A_offset_1 = std::min<size_t>(1, M - 1) * A_stride_m;
   const size_t A_offset_2 = std::min<size_t>(2, M - 1) * A_stride_m;
@@ -215,6 +215,7 @@ void rvv_dot(size_t M, size_t N, size_t K3, size_t K2, size_t K1,
              size_t B_stride_k1, const void* B, size_t C_in_stride_m,
              const void* C_in, size_t C_out_stride_m, void* C_out) {
   static_assert(1 <= block_m && block_m <= 16);
+  static_assert(rvv_lmul<V> > 0, "rvv_lmul is missing a specialization for V");
   assert(M > 0);
   assert(N > 0);
   assert(K3 > 0);

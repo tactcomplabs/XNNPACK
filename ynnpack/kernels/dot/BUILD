@@ -485,7 +485,8 @@ ynn_cc_library(
         "riscv64_rvv": [
             "riscv64_rvv.cc",
             "riscv64_rvv_internal.h",
-        ],
+            "riscv64_rvv_kv.cc
+	],
         "x86_sse2": ["x86_sse2_fp32.cc"],
         "x86_avx": [
             "x86_avx_fp32.cc",

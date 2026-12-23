@@ -8,6 +8,11 @@ namespace ynn {
 size_t rvv_vl(float);
 size_t rvv_vl(double);
 
+constexpr size_t rvv_max_tile_k = 64;
+
+size_t rvv_tile_k(float, size_t lmul);
+size_t rvv_tile_k(double, size_t lmul);
+
 }  // namespace ynn
 
 #endif  // XNNPACK_YNNPACK_KERNELS_DOT_RISCV64_RVV_H_
