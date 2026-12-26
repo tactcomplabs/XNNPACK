@@ -39,7 +39,7 @@ YNN_ADD_TRANSPOSE_SRC(x86_avx512 x86_avx512.cc)
 # Others
 YNN_ADD_TRANSPOSE_SRC(hexagon_hvx hexagon_hvx.cc)
 YNN_ADD_TRANSPOSE_SRC(wasm_simd128 wasm_simd128.cc)
-
+YNN_ADD_TRANSPOSE_SRC(riscv64_rvv riscv64_rvv.cc)
 
 
 IF(YNNPACK_BUILD_TESTS)

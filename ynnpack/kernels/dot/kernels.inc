@@ -266,7 +266,7 @@ YNN_DOT_KERNEL(arch_flag::rvv, dot_fp32_1x8vx1_1xvx1_rvv,
                dot_flag::unaligned_b,
                float, float, float,
                cost_models.riscv64_rvv_fp32)
-NN_DOT_KERNEL(arch_flag::rvv, dot_fp32_1x1xv_1x1xv_rvv,
+YNN_DOT_KERNEL(arch_flag::rvv, dot_fp32_1x1xv_1x1xv_rvv,
                1, 1, rvv_tile_k(float{}, 1), 1, 1, rvv_tile_k(float{}, 1),
                /*flags=*/0,
                float, float, float,

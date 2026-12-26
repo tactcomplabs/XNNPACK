@@ -32,6 +32,7 @@ ynn_cc_library(
         "x86_avx512": ["x86_avx512.cc"],
         "hexagon_hvx": ["hexagon_hvx.cc"],
         "wasm_simd128": ["wasm_simd128.cc"],
+        "riscv64_rvv": ["riscv64_rvv.cc"],
     },
     visibility = ["//ynnpack:__subpackages__"],
     deps = [

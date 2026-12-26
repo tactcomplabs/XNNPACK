@@ -75,6 +75,13 @@ YNN_TRANSPOSE_KERNEL(arch_flag::simd128, transpose_x512_simd128, 512)
 YNN_TRANSPOSE_KERNEL(arch_flag::simd128, transpose_x1024_simd128, 1024)
 #endif  // YNN_ARCH_WASM_SIMD128
 
+#ifdef YNN_ARCH_RISCV64_RVV
+YNN_TRANSPOSE_KERNEL(arch_flag::rvv, transpose_x256_rvv, 256)
+YNN_TRANSPOSE_KERNEL(arch_flag::rvv, transpose_x512_rvv, 512)
+YNN_TRANSPOSE_KERNEL(arch_flag::rvv, transpose_x1024_rvv, 1024)
+YNN_TRANSPOSE_KERNEL(arch_flag::rvv, transpose_x2048_rvv, 2048)
+#endif  // YNN_ARCH_RISCV64_RVV
+
 YNN_TRANSPOSE_KERNEL(arch_flag::none, transpose_x2, 2)
 YNN_TRANSPOSE_KERNEL(arch_flag::none, transpose_x4, 4)
 YNN_TRANSPOSE_KERNEL(arch_flag::none, transpose_x8, 8)

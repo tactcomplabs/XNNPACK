@@ -17,6 +17,14 @@
 
 namespace ynn {
 
+size_t rvv_tile_k(float, size_t lmul) {
+  return std::min(lmul * rvv_vl(float{}), rvv_max_tile_bytes / sizeof(float));
+}
+
+size_t rvv_tile_k(double, size_t lmul) {
+  return std::min(lmul * rvv_vl(double{}), rvv_max_tile_bytes / sizeof(double));
+}
+
 namespace {
 
 template <typename T>
@@ -85,10 +93,7 @@ void rvv_dot_k(size_t M, size_t N, size_t K3, size_t K2, size_t K1,
   // must all fit in the 32 vector registers to avoid spills in the inner loop.
   static_assert(unroll_k * (2 * block_m + 1) * rvv_lmul<V> <= 32);
  
-  // This must match `rvv_tile_k`, which is the `tile_k` this kernel was
-  // registered with.
-  const size_t tile_k =
-      std::min(rvv_lmul<V> * __riscv_vlenb() / sizeof(T), rvv_max_tile_k);
+  const size_t tile_k = rvv_tile_k(T{}, rvv_lmul<V>);
   const size_t vl = rvv_setvl<V>(tile_k);
  
   assert(M > 0);

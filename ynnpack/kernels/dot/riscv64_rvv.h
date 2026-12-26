@@ -8,7 +8,7 @@ namespace ynn {
 size_t rvv_vl(float);
 size_t rvv_vl(double);
 
-constexpr size_t rvv_max_tile_k = 64;
+inline constexpr size_t rvv_max_tile_bytes = 256;
 
 size_t rvv_tile_k(float, size_t lmul);
 size_t rvv_tile_k(double, size_t lmul);
